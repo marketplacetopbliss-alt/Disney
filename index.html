@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disney Wings</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:#0a0a0a;color:#fff;min-height:100vh;}
+
+nav{background:#111;border-bottom:2px solid #f5c518;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo-wrap{display:flex;align-items:center;gap:10px;}
+.logo-img{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;}
+.logo-txt{font-size:18px;font-weight:900;color:#f5c518;line-height:1.1;}
+.logo-sub{font-size:10px;color:#aaa;display:block;font-style:italic;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.btn{padding:7px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700;font-size:12px;transition:all 0.2s;}
+.btn-gold{background:#f5c518;color:#000;}
+.btn-gold:hover{background:#e0b000;}
+.btn-outline{background:transparent;color:#f5c518;border:2px solid #f5c518;}
+.btn-outline:hover{background:#f5c518;color:#000;}
+.btn-red{background:#e53e3e;color:#fff;border:none;}
+.btn-red:hover{background:#c53030;}
+.cart-badge{background:#e53e3e;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:3px;}
+
+.hero{background:linear-gradient(135deg,#1a0500,#2d0a00,#1a0a00);padding:28px 16px;text-align:center;border-bottom:3px solid #f5c518;}
+.hero-logo{width:140px;height:140px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;margin:0 auto 12px;display:block;box-shadow:0 0 24px rgba(245,197,24,0.4);}
+.hero h1{font-size:32px;font-weight:900;color:#f5c518;line-height:1.1;text-shadow:0 0 20px rgba(245,197,24,0.3);}
+.hero-tag{color:#ff6b35;font-size:13px;font-style:italic;margin:6px 0 12px;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.pill{background:rgba(245,197,24,0.12);border:1px solid #f5c518;color:#f5c518;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:600;}
+
+.tabs{display:flex;gap:4px;margin-bottom:18px;background:#111;padding:4px;border-radius:10px;}
+.tab{flex:1;padding:8px 4px;border:none;background:none;color:#888;font-weight:700;font-size:12px;cursor:pointer;border-radius:7px;transition:all 0.2s;}
+.tab.active{background:#f5c518;color:#000;}
+
+.section{padding:20px 14px;max-width:900px;margin:0 auto;}
+.sec-title{font-size:17px;font-weight:800;color:#f5c518;margin-bottom:14px;display:flex;align-items:center;gap:6px;border-bottom:2px solid #222;padding-bottom:8px;}
+
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.menu-card{background:#1a1a1a;border:1px solid #333;border-radius:12px;overflow:hidden;transition:transform 0.2s,border-color 0.2s;cursor:pointer;}
+.menu-card:hover{transform:translateY(-3px);border-color:#f5c518;}
+.menu-card-img{width:100%;height:130px;background:#222;display:flex;align-items:center;justify-content:center;font-size:44px;}
+.menu-card-body{padding:12px;}
+.menu-card-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:3px;}
+.menu-card-desc{font-size:11px;color:#999;margin-bottom:8px;line-height:1.4;}
+.menu-card-bottom{display:flex;align-items:center;justify-content:space-between;}
+.price{font-size:18px;font-weight:900;color:#f5c518;}
+.badge{background:#e53e3e;color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;}
+.badge-new{background:#38a169;}
+.badge-party{background:#805ad5;}
+
+.flavor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;}
+.flavor-chip{background:#222;border:1px solid #444;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;}
+.flavor-chip:hover,.flavor-chip.selected{background:#f5c518;color:#000;border-color:#f5c518;}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;display:flex;align-items:center;justify-content:center;padding:12px;}
+.modal{background:#1a1a1a;border:2px solid #f5c518;border-radius:16px;padding:20px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal h2{color:#f5c518;font-size:18px;margin-bottom:12px;}
+.modal-close{float:right;background:none;border:none;color:#aaa;font-size:22px;cursor:pointer;line-height:1;}
+
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:12px;font-weight:700;color:#f5c518;margin-bottom:5px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:#111;border:1px solid #444;border-radius:8px;color:#fff;padding:9px 12px;font-size:13px;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#f5c518;}
+.form-group select option{background:#111;}
+
+.cart-items{background:#111;border-radius:10px;padding:12px;margin-bottom:14px;}
+.cart-item{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid #222;font-size:12px;}
+.cart-item:last-child{border-bottom:none;}
+.cart-item-name{color:#fff;font-weight:700;flex:1;}
+.cart-item-detail{color:#777;font-size:10px;margin-top:2px;}
+.cart-item-price{color:#f5c518;font-weight:700;white-space:nowrap;margin-left:8px;}
+.remove-btn{background:none;border:none;color:#e53e3e;cursor:pointer;font-size:14px;padding:2px 5px;}
+.cart-total{font-size:17px;font-weight:800;color:#f5c518;text-align:right;margin-bottom:14px;}
+.empty-cart{text-align:center;color:#555;padding:20px;font-size:13px;}
+
+.order-form{background:#1a1a1a;border:2px solid #f5c518;border-radius:14px;padding:20px;}
+
+.login-box{max-width:380px;margin:40px auto;background:#1a1a1a;border:2px solid #f5c518;border-radius:16px;padding:28px;text-align:center;}
+.login-box h2{color:#f5c518;font-size:22px;margin-bottom:6px;}
+.login-box p{color:#aaa;font-size:12px;margin-bottom:20px;}
+
+/* RECEIPT */
+.receipt{background:#fff;color:#111;border-radius:12px;padding:20px;max-width:380px;margin:0 auto;font-family:'Courier New',monospace;}
+.receipt-logo{width:80px;height:80px;object-fit:contain;display:block;margin:0 auto 8px;}
+.receipt-title{text-align:center;font-size:18px;font-weight:900;color:#b8860b;margin-bottom:2px;}
+.receipt-sub{text-align:center;font-size:10px;color:#555;margin-bottom:12px;}
+.receipt-divider{border:none;border-top:1px dashed #999;margin:10px 0;}
+.receipt-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;}
+.receipt-row.total{font-weight:900;font-size:14px;border-top:2px solid #111;padding-top:6px;margin-top:4px;}
+.receipt-item{margin-bottom:6px;}
+.receipt-item-name{font-weight:700;font-size:12px;}
+.receipt-item-detail{font-size:10px;color:#555;}
+.receipt-footer{text-align:center;font-size:10px;color:#555;margin-top:10px;line-height:1.6;}
+
+.success-box{text-align:center;padding:24px;background:#0d1a0d;border:2px solid #38a169;border-radius:16px;margin:16px 0;}
+.success-box h2{color:#38a169;font-size:22px;margin-bottom:6px;}
+
+.admin-panel{background:#111;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:14px;}
+.order-ticket{background:#1a1a1a;border:1px solid #f5c518;border-radius:10px;padding:12px;margin-bottom:10px;}
+.order-ticket-header{display:flex;justify-content:space-between;margin-bottom:6px;}
+.order-status{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.status-new{background:#e53e3e;color:#fff;}
+.status-preparing{background:#f5c518;color:#000;}
+.status-ready{background:#38a169;color:#fff;}
+.status-done{background:#555;color:#aaa;}
+
+.info-banner{background:rgba(245,197,24,0.1);border:1px solid rgba(245,197,24,0.3);border-radius:8px;padding:9px 12px;font-size:11px;color:#f5c518;margin-bottom:14px;line-height:1.5;}
+
+@media(max-width:500px){
+  .menu-grid{grid-template-columns:1fr 1fr;}
+  .menu-card-img{height:100px;}
+  .hero h1{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const LOGO_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png';
+
+// We'll use a base64 placeholder and the actual uploaded image path
+const LOGO_SRC = '/mnt/user-data/uploads/1782723628086_image.png';
+
+const MENU = [
+  {id:'wings3nr',name:'3 pcs Wings',desc:'1 flavor. Classic Disney Wings!',options:[{label:'Without Rice',price:75}],flavors:1,emoji:'🍗',badge:''},
+  {id:'wings3r',name:'3 pcs Wings + Rice',desc:'1 flavor. Comes with steamed rice!',options:[{label:'With Rice',price:89}],flavors:1,emoji:'🍗',badge:''},
+  {id:'wings6',name:'6 pcs Wings',desc:'Choose 2 flavors. Perfect for sharing!',options:[{label:'6 pcs - 2 Flavors',price:139}],flavors:2,emoji:'🍗',badge:''},
+  {id:'poppers',name:'Chicken Poppers (w/ Rice)',desc:'Crispy poppers + steamed rice. Malilit sa size, malaki sa sarap!',options:[{label:'With Rice',price:95}],flavors:1,emoji:'🐔',badge:'new'},
+  {id:'poppers2',name:'Chicken Poppers (No Rice)',desc:'Bigger serving, perfect for sharing!',options:[{label:'No Rice - Bigger Serving',price:149}],flavors:1,emoji:'🐔',badge:'new'},
+  {id:'fillet1',name:'1 pc Chicken Fillet',desc:'Homemade. Malinis, malambot, super juicy!',options:[{label:'With Rice',price:95}],flavors:1,emoji:'🥩',badge:''},
+  {id:'fillet2',name:'2 pcs Chicken Fillet',desc:'Bigger serving, better value!',options:[{label:'With Rice',price:169}],flavors:1,emoji:'🥩',badge:''},
+  {id:'bilao30',name:'30 pcs Party Bilao',desc:'Choose 3 flavors. Perfect for sharing!',options:[{label:'30 pcs - 3 Flavors',price:699}],flavors:3,emoji:'🎉',badge:'party'},
+  {id:'bilao60',name:'60 pcs Party Bilao',desc:'Choose 5 flavors. Made to satisfy!',options:[{label:'60 pcs - 5 Flavors',price:1399}],flavors:5,emoji:'🎊',badge:'party'},
+  {id:'bilao90',name:'90 pcs Party Bilao',desc:'Choose 6 flavors. The ultimate party tray!',options:[{label:'90 pcs - 6 Flavors',price:2199}],flavors:6,emoji:'🏆',badge:'party'},
+  {id:'softdrink',name:'Soft Drinks 1.5L',desc:'Refreshing Coca-Cola.',options:[{label:'1.5L Soft Drinks',price:100}],flavors:0,emoji:'🥤',badge:''},
+  {id:'sigdip',name:'Signature Dip Cheese',desc:'Extra cheesy signature dip.',options:[{label:'Signature Dip',price:30}],flavors:0,emoji:'🧀',badge:''},
+  {id:'sauce',name:'Extra Sauce',desc:'Add extra sauce.',options:[{label:'Extra Sauce',price:15}],flavors:0,emoji:'🫙',badge:''},
+];
+
+const FLAVORS = [
+  'Honeyglaze','Spicy Honeyglaze','Teriyaki','Buffalo 50% Spicy','Buffalo 100% Spicy',
+  'Cheesy Buffalo','Salted Egg','Spicy Salted Egg','Barbecue','Spicy BBQ',
+  'Garlic Mayo','Salt and Pepper','Cheese Bomb','Ala King Sauce'
+];
+
+const PAYMENT_MODES = ['Cash on Delivery','Cash on Pick Up','GCash'];
+const ADMIN = {user:'disneywings',pass:'admin2024'};
+
+let state = {
+  page:'home',loggedIn:false,isAdmin:false,user:null,
+  cart:[],orders:[],orderSuccess:false,receipt:null,
+  loginForm:{user:'',pass:''},
+  orderForm:{name:'',location:'',landmark:'',cp:'',payment:'Cash on Delivery'},
+  modal:null,activeTab:'menu',
+};
+
+function render(){
+  const app=document.getElementById('app');
+  if(state.page==='login'){app.innerHTML=renderLogin();return;}
+  if(state.page==='admin'){app.innerHTML=renderNav()+renderAdmin();return;}
+  if(state.page==='cart'){app.innerHTML=renderNav()+renderCartPage();return;}
+  if(state.page==='receipt'){app.innerHTML=renderNav()+renderReceiptPage();return;}
+  app.innerHTML=renderNav()+renderHomePage();
+}
+
+function renderNav(){
+  const cnt=state.cart.length;
+  return `<nav>
+    <div class="logo-wrap">
+      <img class="logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f5c518'/%3E%3Ctext x='50' y='65' text-anchor='middle' font-size='45' fill='%23000'%3E🍗%3C/text%3E%3C/svg%3E" alt="Disney Wings Logo">
+      <div>
+        <div class="logo-txt">Disney Wings</div>
+        <span class="logo-sub">Soib sa Wings, Solb sa Busog!</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      ${state.loggedIn?`
+        <span style="color:#888;font-size:11px;">Hi, <b style="color:#f5c518">${state.user}</b></span>
+        <button class="btn btn-outline" onclick="goCart()">🛒 Cart${cnt>0?`<span class="cart-badge">${cnt}</span>`:''}</button>
+        ${state.isAdmin?`<button class="btn btn-gold" onclick="goAdmin()">⚙ Admin</button>`:''}
+        <button class="btn btn-outline" onclick="logout()">Logout</button>
+      `:`<button class="btn btn-gold" onclick="goLogin()">Login / Sign Up</button>`}
+    </div>
+  </nav>`;
+}
+
+function renderHomePage(){
+  return `
+  <div class="hero">
+    <img class="hero-logo" 
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='20' fill='%23f5c518'/%3E%3Ctext x='100' y='130' text-anchor='middle' font-size='100' fill='%23000'%3E🍗%3C/text%3E%3Ctext x='100' y='170' text-anchor='middle' font-size='18' fill='%23000' font-weight='bold'%3EDisney Wings%3C/text%3E%3C/svg%3E"
+      alt="Disney Wings Logo"
+      onerror="this.style.display='none'"
+    >
+    <h1>Disney Wings</h1>
+    <p class="hero-tag">Wings so good, you'll keep coming back! 🔥</p>
+    <div class="pills">
+      <span class="pill">🛵 Delivery ₱20/1st km</span>
+      <span class="pill">🕐 Open until 12MN</span>
+      <span class="pill">📞 09302979452</span>
+      <span class="pill">📘 Disney Wing's</span>
+    </div>
+  </div>
+  ${state.modal?renderModal():''}
+  <div class="section">
+    <div class="tabs">
+      <button class="tab ${state.activeTab==='menu'?'active':''}" onclick="setTab('menu')">🍗 Menu</button>
+      <button class="tab ${state.activeTab==='gallery'?'active':''}" onclick="setTab('gallery')">📸 Gallery</button>
+      <button class="tab ${state.activeTab==='info'?'active':''}" onclick="setTab('info')">ℹ️ Info</button>
+    </div>
+    ${state.activeTab==='menu'?renderMenu():''}
+    ${state.activeTab==='gallery'?renderGallery():''}
+    ${state.activeTab==='info'?renderInfo():''}
+  </div>`;
+}
+
+function renderMenu(){
+  const cnt=state.cart.length;
+  return `
+    <div class="sec-title">🍗 Choose Your Order</div>
+    ${!state.loggedIn?`<div class="info-banner">👤 <b>Login or Sign Up</b> para makapag-order! It's free and quick.</div>`:''}
+    <div class="menu-grid">
+      ${MENU.map(item=>`
+        <div class="menu-card" onclick="openItem('${item.id}')">
+          <div class="menu-card-img">${item.emoji}</div>
+          <div class="menu-card-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;margin-bottom:3px;">
+              <div class="menu-card-title">${item.name}</div>
+              ${item.badge==='new'?'<span class="badge badge-new">NEW</span>':item.badge==='party'?'<span class="badge badge-party">PARTY</span>':item.badge?`<span class="badge">${item.badge.toUpperCase()}</span>`:''}
+            </div>
+            <div class="menu-card-desc">${item.desc}</div>
+            <div class="menu-card-bottom">
+              <div class="price">₱${item.options[0].price}</div>
+              <button class="btn btn-gold" style="font-size:11px;padding:5px 10px;" onclick="event.stopPropagation();openItem('${item.id}')">Add</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    ${state.loggedIn&&cnt>0?`
+      <div style="margin-top:20px;text-align:center;">
+        <button class="btn btn-red" style="padding:11px 28px;font-size:14px;" onclick="goCart()">
+          🛒 View Cart & Order (${cnt} item${cnt>1?'s':''})
+        </button>
+      </div>
+    `:''}`;
+}
+
+function renderGallery(){
+  const emojis=['🍗','🔥','🧀','🫙','🍱','🎉','🐔','🥩','🌶️','🍚'];
+  return `
+    <div class="sec-title">📸 Actual Photos ng Wings Namin</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+      ${emojis.map(e=>`<div style="background:#222;border:1px solid #333;border-radius:10px;height:140px;display:flex;align-items:center;justify-content:center;font-size:48px;">${e}</div>`).join('')}
+    </div>
+    <div class="info-banner" style="margin-top:14px;">
+      📸 I-follow kami sa <b>Facebook: Disney Wing's</b> para sa pinakabagong updates at promos!<br>
+      TikTok & Instagram: <b>Disney Wings Atbp</b>
+    </div>`;
+}
+
+function renderInfo(){
+  return `
+    <div class="sec-title">💳 Mode of Payment</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:20px;">
+      <div style="background:#0d1f0d;border:1px solid #38a169;border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:6px;">🛵</div>
+        <div style="color:#38a169;font-weight:700;font-size:13px;margin-bottom:3px;">Cash on Delivery</div>
+        <div style="color:#aaa;font-size:11px;">Bayad pag natanggap mo na ang order.</div>
+      </div>
+      <div style="background:#1f1600;border:1px solid #f5c518;border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:6px;">🏪</div>
+        <div style="color:#f5c518;font-weight:700;font-size:13px;margin-bottom:3px;">Cash on Pick Up</div>
+        <div style="color:#aaa;font-size:11px;">Bayad pagpunta mo sa amin.</div>
+      </div>
+      <div style="background:#0d0d1f;border:1px solid #4299e1;border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:6px;">📱</div>
+        <div style="color:#4299e1;font-weight:700;font-size:13px;margin-bottom:3px;">GCash Payment</div>
+        <div style="color:#aaa;font-size:11px;">09385737920<br>User ID: AN*****A S.</div>
+      </div>
+    </div>
+
+    <div class="sec-title">⭐ Loyalty Card</div>
+    <div style="background:#1a1a0a;border:2px solid #f5c518;border-radius:12px;padding:18px;margin-bottom:20px;">
+      <div style="font-size:24px;margin-bottom:6px;">👑</div>
+      <div style="font-size:16px;font-weight:800;color:#f5c518;margin-bottom:4px;">10 Orders, 1 Reward!</div>
+      <div style="color:#ccc;font-size:12px;margin-bottom:10px;">Makakuha ng <b style="color:#f5c518">FREE 3 WINGS</b> pagkatapos ng 10 orders — Ikaw ang pipili ng flavor!</div>
+      <div style="color:#888;font-size:11px;line-height:1.8;">
+        • 1 order = 1 stamp (per day only)<br>
+        • Non-transferable<br>
+        • Not valid with other promos<br>
+        • Valid for dine-in, takeout, and delivery
+      </div>
+    </div>
+
+    <div class="sec-title">📞 Contact & Socials</div>
+    <div style="background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:16px;">
+      <p style="margin-bottom:8px;font-size:13px;">📞 <b style="color:#f5c518">09302979452</b></p>
+      <p style="margin-bottom:8px;font-size:13px;">📘 Facebook: <b style="color:#f5c518">Disney Wing's</b></p>
+      <p style="margin-bottom:8px;font-size:13px;">🎵 TikTok / 📷 Instagram: <b style="color:#f5c518">Disney Wings Atbp</b></p>
+      <p style="font-size:13px;">🕐 Open until <b style="color:#f5c518">12 Midnight</b> every day!</p>
+    </div>`;
+}
+
+function renderModal(){
+  const item=MENU.find(m=>m.id===state.modal.itemId);
+  if(!item)return'';
+  const selFl=state.modal.selectedFlavors||[];
+  return `
+  <div class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2>${item.emoji} ${item.name}</h2>
+      <p style="color:#aaa;font-size:12px;margin-bottom:14px;">${item.desc}</p>
+      <div style="color:#f5c518;font-size:22px;font-weight:900;margin-bottom:14px;">₱${item.options[0].price}</div>
+      ${item.flavors>0?`
+        <div class="form-group">
+          <label>Piliin ang Flavor${item.flavors>1?'s':''} (${selFl.length}/${item.flavors})</label>
+          <div class="flavor-grid">
+            ${FLAVORS.map(f=>`
+              <div class="flavor-chip ${selFl.includes(f)?'selected':''}" onclick="toggleFlavor('${f.replace(/'/g,"\\'")}',${item.flavors})">${f}</div>
+            `).join('')}
+          </div>
+        </div>
+      `:''}
+      <button class="btn btn-gold" style="width:100%;padding:11px;font-size:14px;margin-top:8px;" onclick="addToCart('${item.id}')">
+        ✅ Add to Cart — ₱${item.options[0].price}
+      </button>
+    </div>
+  </div>`;
+}
+
+function renderCartPage(){
+  const total=state.cart.reduce((a,i)=>a+i.price,0);
+  if(state.orderSuccess&&state.receipt){
+    return renderNav()+`<div class="section">
+      <div class="success-box">
+        <div style="font-size:44px;margin-bottom:10px;">✅</div>
+        <h2>Order Confirmed!</h2>
+        <p style="color:#aaa;font-size:13px;margin-top:6px;">Salamat, Ka-Wings! Natanggap na namin ang iyong order.<br>Ihahanda namin agad ito!</p>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="sec-title">🧾 Iyong Resibo</div>
+        ${renderReceipt(state.receipt)}
+        <div style="text-align:center;margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-gold" style="padding:10px 20px;" onclick="window.print()">🖨️ I-print ang Resibo</button>
+          <button class="btn btn-outline" style="padding:10px 20px;" onclick="resetOrder()">🍗 Mag-order Ulit</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  return `<div class="section">
+    <div class="sec-title">🛒 Iyong Cart</div>
+    ${state.cart.length===0?`
+      <div class="empty-cart">🍗 Wala pang laman ang cart mo!<br><br>
+        <button class="btn btn-gold" onclick="goHome()">Bumalik sa Menu</button>
+      </div>
+    `:`
+      <div class="cart-items">
+        ${state.cart.map((item,idx)=>`
+          <div class="cart-item">
+            <div style="flex:1;">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-detail">${item.option}${item.flavors&&item.flavors.length?' | '+item.flavors.join(', '):''}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="cart-item-price">₱${item.price}</div>
+              <button class="remove-btn" onclick="removeCart(${idx})">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="cart-total">Total: ₱${total.toLocaleString()}</div>
+      <div class="sec-title">📝 Impormasyon sa Delivery</div>
+      <div class="order-form">
+        <div class="form-group">
+          <label>Pangalan *</label>
+          <input type="text" id="f-name" placeholder="Buong pangalan mo" value="${state.orderForm.name}">
+        </div>
+        <div class="form-group">
+          <label>Address / Location *</label>
+          <input type="text" id="f-location" placeholder="Barangay, Lungsod/Bayan" value="${state.orderForm.location}">
+        </div>
+        <div class="form-group">
+          <label>Landmark *</label>
+          <input type="text" id="f-landmark" placeholder="Malapit sa saan?" value="${state.orderForm.landmark}">
+        </div>
+        <div class="form-group">
+          <label>Contact Number *</label>
+          <input type="tel" id="f-cp" placeholder="09XXXXXXXXX" value="${state.orderForm.cp}">
+        </div>
+        <div class="form-group">
+          <label>Halaga na Babayaran</label>
+          <input type="text" value="₱${total.toLocaleString()}" readonly style="background:#222;color:#f5c518;font-weight:700;">
+        </div>
+        <div class="form-group">
+          <label>Mode of Payment *</label>
+          <select id="f-pay">
+            ${PAYMENT_MODES.map(p=>`<option value="${p}" ${state.orderForm.payment===p?'selected':''}>${p}</option>`).join('')}
+          </select>
+        </div>
+        <div style="background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.2);border-radius:8px;padding:10px;font-size:11px;color:#aaa;margin-bottom:14px;line-height:1.6;">
+          🛵 Delivery fee: <b style="color:#f5c518">₱20 para sa unang 1km</b><br>
+          📞 Tatawagan ka namin sa: <b style="color:#f5c518">09302979452</b><br>
+          📘 FB Page: <b style="color:#f5c518">Disney Wing's</b>
+        </div>
+        <button class="btn btn-gold" style="width:100%;padding:13px;font-size:15px;" onclick="placeOrder()">
+          🛵 I-place ang Order
+        </button>
+      </div>
+    `}
+    <div style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="goHome()">← Bumalik sa Menu</button>
+    </div>
+  </div>`;
+}
+
+function renderReceipt(o){
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+  const timeStr=now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+  const orderNum=String(state.orders.length).padStart(4,'0');
+  return `
+  <div class="receipt" id="receipt-print">
+    <div style="text-align:center;margin-bottom:4px;">
+      <div style="font-size:36px;margin-bottom:4px;">🍗👑</div>
+      <div class="receipt-title">Disney Wings</div>
+      <div class="receipt-sub">Soib sa Wings, Solb sa Busog!<br>
+        📞 09302979452 | FB: Disney Wing's<br>
+        Open until 12MN
+      </div>
+    </div>
+    <hr class="receipt-divider">
+    <div style="font-size:11px;color:#555;margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;">
+        <span>Order #${orderNum}</span><span>${dateStr}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span>${o.payment}</span><span>${timeStr}</span>
+      </div>
+    </div>
+    <hr class="receipt-divider">
+    <div style="font-size:11px;color:#333;margin-bottom:6px;">
+      <b>Customer:</b> ${o.name}<br>
+      <b>Address:</b> ${o.location}<br>
+      <b>Landmark:</b> ${o.landmark}<br>
+      <b>Contact:</b> ${o.cp}
+    </div>
+    <hr class="receipt-divider">
+    <div style="font-size:12px;font-weight:700;margin-bottom:6px;">MGA INORDER:</div>
+    ${o.items.map(item=>`
+      <div class="receipt-item">
+        <div class="receipt-item-name">${item.name}</div>
+        <div style="display:flex;justify-content:space-between;">
+          <span class="receipt-item-detail">${item.option}${item.flavors&&item.flavors.length?' ('+item.flavors.join(', ')+')':''}</span>
+          <span style="font-weight:700;font-size:12px;">₱${item.price}</span>
+        </div>
+      </div>
+    `).join('')}
+    <hr class="receipt-divider">
+    <div class="receipt-row total">
+      <span>TOTAL NA BABAYARAN</span><span>₱${o.total.toLocaleString()}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px;color:#555;">
+      <span>Mode of Payment:</span><span>${o.payment}</span>
+    </div>
+    <hr class="receipt-divider">
+    <div class="receipt-footer">
+      Salamat, Ka-Wings! 🍗❤️<br>
+      I-follow kami sa Facebook: <b>Disney Wing's</b><br>
+      Maraming Salamat sa inyong tiwala!<br>
+      — Disney Wings Team
+    </div>
+  </div>`;
+}
+
+function renderReceiptPage(){
+  if(!state.receipt)return`<div class="section"><div class="empty-cart">Walang resibo.</div></div>`;
+  return`<div class="section">
+    <div class="sec-title">🧾 Resibo</div>
+    ${renderReceipt(state.receipt)}
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-gold" onclick="window.print()">🖨️ I-print</button>
+      <button class="btn btn-outline" onclick="goHome()">← Bumalik sa Menu</button>
+    </div>
+  </div>`;
+}
+
+function renderLogin(){
+  return`${renderNav()}<div class="section">
+    <div class="login-box">
+      <div style="font-size:44px;margin-bottom:8px;">🍗</div>
+      <h2>Disney Wings</h2>
+      <p>Login o mag-sign up para makapag-order</p>
+      <div class="form-group" style="text-align:left;">
+        <label>Username</label>
+        <input type="text" id="li-u" placeholder="Username mo">
+      </div>
+      <div class="form-group" style="text-align:left;">
+        <label>Password</label>
+        <input type="password" id="li-p" placeholder="Password mo">
+      </div>
+      <div id="li-err" style="color:#e53e3e;font-size:11px;margin-bottom:8px;"></div>
+      <button class="btn btn-gold" style="width:100%;padding:11px;font-size:14px;margin-bottom:8px;" onclick="doLogin()">Login</button>
+      <button class="btn btn-outline" style="width:100%;padding:11px;font-size:14px;" onclick="doSignup()">Sign Up (Libre!)</button>
+      <button class="btn" style="width:100%;padding:7px;font-size:12px;color:#666;margin-top:6px;background:none;border:none;cursor:pointer;" onclick="goHome()">← Bumalik sa Menu</button>
+    </div>
+  </div>`;
+}
+
+function renderAdmin(){
+  const rev=[...state.orders].reverse();
+  return`<div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="sec-title" style="margin:0;border:none;padding:0;">⚙ Admin — Mga Orders</div>
+      <button class="btn btn-outline" onclick="goHome()">← Bumalik</button>
+    </div>
+    ${rev.length===0?`<div class="empty-cart">Wala pang orders.</div>`:rev.map((o,idx)=>`
+      <div class="order-ticket">
+        <div class="order-ticket-header">
+          <div>
+            <b style="color:#f5c518;">#${String(state.orders.length-idx).padStart(4,'0')} — ${o.name}</b>
+            <div style="color:#aaa;font-size:11px;margin-top:2px;">📞 ${o.cp} | ${o.payment}</div>
+          </div>
+          <span class="order-status status-${o.status}">${o.status.toUpperCase()}</span>
+        </div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:6px;">📍 ${o.location} | Landmark: ${o.landmark}</div>
+        <div style="font-size:12px;color:#ccc;margin-bottom:6px;">
+          ${o.items.map(i=>`• ${i.name} (${i.option})${i.flavors&&i.flavors.length?' - '+i.flavors.join(', '):''} — ₱${i.price}`).join('<br>')}
+        </div>
+        <div style="font-size:15px;font-weight:700;color:#f5c518;margin-bottom:8px;">Total: ₱${o.total.toLocaleString()}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-gold" style="font-size:11px;padding:5px 10px;" onclick="setStatus(${state.orders.length-1-idx},'preparing')">Inihahanda</button>
+          <button class="btn" style="font-size:11px;padding:5px 10px;background:#38a169;color:#fff;border:none;border-radius:8px;cursor:pointer;" onclick="setStatus(${state.orders.length-1-idx},'ready')">Handa Na</button>
+          <button class="btn" style="font-size:11px;padding:5px 10px;background:#555;color:#aaa;border:none;border-radius:8px;cursor:pointer;" onclick="setStatus(${state.orders.length-1-idx},'done')">Tapos Na</button>
+          <button class="btn btn-outline" style="font-size:11px;padding:5px 10px;" onclick="viewReceipt(${state.orders.length-1-idx})">🧾 Resibo</button>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+// ACTIONS
+function setTab(t){state.activeTab=t;render();}
+function goHome(){state.page='home';render();}
+function goCart(){state.page='cart';render();}
+function goAdmin(){state.page='admin';render();}
+function goLogin(){state.page='login';render();}
+function logout(){state.loggedIn=false;state.isAdmin=false;state.user=null;state.cart=[];state.page='home';render();}
+
+function openItem(id){
+  if(!state.loggedIn){goLogin();return;}
+  state.modal={itemId:id,selectedFlavors:[]};
+  render();
+}
+function closeModal(){state.modal=null;render();}
+function toggleFlavor(f,max){
+  const fl=state.modal.selectedFlavors;
+  if(fl.includes(f)){state.modal.selectedFlavors=fl.filter(x=>x!==f);}
+  else if(fl.length<max){state.modal.selectedFlavors=[...fl,f];}
+  render();
+}
+function addToCart(itemId){
+  const item=MENU.find(m=>m.id===itemId);
+  if(item.flavors>0&&state.modal.selectedFlavors.length<item.flavors){
+    alert(`Pumili ng ${item.flavors} flavor${item.flavors>1?'s':''}!`);return;
+  }
+  state.cart.push({id:Date.now(),name:item.name,option:item.options[0].label,price:item.options[0].price,flavors:[...(state.modal.selectedFlavors||[])]});
+  state.modal=null;
+  render();
+  alert('✅ Nadagdag sa cart!');
+}
+function removeCart(idx){state.cart.splice(idx,1);render();}
+
+function placeOrder(){
+  const nm=document.getElementById('f-name')?.value.trim();
+  const lc=document.getElementById('f-location')?.value.trim();
+  const lm=document.getElementById('f-landmark')?.value.trim();
+  const cp=document.getElementById('f-cp')?.value.trim();
+  const pay=document.getElementById('f-pay')?.value||'Cash on Delivery';
+  if(!nm||!lc||!lm||!cp){alert('Punan ang lahat ng fields!');return;}
+  const total=state.cart.reduce((a,i)=>a+i.price,0);
+  const order={name:nm,location:lc,landmark:lm,cp,payment:pay,items:[...state.cart],total,status:'new',time:new Date().toLocaleTimeString()};
+  state.orders.push(order);
+  state.receipt=order;
+  state.orderSuccess=true;
+  state.cart=[];
+  state.orderForm={name:'',location:'',landmark:'',cp:'',payment:'Cash on Delivery'};
+  render();
+}
+function resetOrder(){state.orderSuccess=false;state.receipt=null;state.page='home';render();}
+function viewReceipt(idx){state.receipt=state.orders[idx];state.page='receipt';render();}
+function setStatus(idx,status){if(state.orders[idx]){state.orders[idx].status=status;render();}}
+
+function doLogin(){
+  const u=document.getElementById('li-u').value.trim();
+  const p=document.getElementById('li-p').value.trim();
+  if(!u||!p){document.getElementById('li-err').textContent='Punan ang username at password.';return;}
+  if(u===ADMIN.user&&p===ADMIN.pass){state.loggedIn=true;state.isAdmin=true;state.user='Admin';state.page='home';render();return;}
+  let stored={};
+  try{stored=JSON.parse(localStorage.getItem('dw_users')||'{}');}catch(e){}
+  if(stored[u]&&stored[u]===p){state.loggedIn=true;state.isAdmin=false;state.user=u;state.page='home';render();}
+  else{document.getElementById('li-err').textContent='Mali ang username o password.';}
+}
+function doSignup(){
+  const u=document.getElementById('li-u').value.trim();
+  const p=document.getElementById('li-p').value.trim();
+  if(!u||!p){document.getElementById('li-err').textContent='Punan ang lahat ng fields.';return;}
+  let stored={};
+  try{stored=JSON.parse(localStorage.getItem('dw_users')||'{}');}catch(e){}
+  if(stored[u]){document.getElementById('li-err').textContent='Gamit na ang username na iyan.';return;}
+  stored[u]=p;
+  try{localStorage.setItem('dw_users',JSON.stringify(stored));}catch(e){}
+  state.loggedIn=true;state.isAdmin=false;state.user=u;state.page='home';render();
+}
+
+render();
+</script>
+</body>
+</html>
